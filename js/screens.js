@@ -13,8 +13,8 @@
  *   D  pillLeft    : botão Overview à esquerda dos passos (o padrão atual)         (cenário Mapping Rules, inbound)
  *   E  stepBox     : Overview como passo 0 do wizard, quadrado com contorno        (cenário Pre-Execution, como B)
  *
- * Na ordenação final, todas as versões aparecem com o wizard da versão D (cenário rules),
- * para a única diferença entre os cartões ser o botão Overview.
+ * Na ordenação final, todas as versões aparecem no mesmo ecrã (cenário review: Mapping Rules
+ * de um outbound, com os 4 passos anteriores feitos), para a única diferença ser o botão Overview.
  *
  * Cada elemento clicável tem data-el, que é o que fica registado nos cliques.
  * O único caminho para a página de informação é o botão Overview (data-el="target"):
@@ -123,6 +123,8 @@
     filters: { flow: 'out', active: 3, done: [2], lines: ['p', 'ok', 'p', 'g', 'g'], body: filtersBody },
     rules: { flow: 'in', active: 4, done: [1, 2, 3], lines: ['ok', 'ok', 'p', 'g'], body: rulesBody },
     scope: { flow: 'out', active: 4, done: [], lines: ['p', 'p', 'p', 'g', 'g'], body: scopeBody },
+    // só para a ordenação final: o mesmo ecrã para todas as versões
+    review: { flow: 'out', active: 5, done: [1, 2, 3, 4], lines: ['ok', 'ok', 'ok', 'p', 'g'], body: reviewBody },
   };
 
   /* ---------- cabeçalho, menu, lista e rodapé (iguais em todas as opções) ---------- */
@@ -346,6 +348,29 @@
           <div class="k-side" data-el="show-target">${fa('fa_pin', 14)}<p>Show Target</p></div>
         </div>
       </div>`) + actions('Mapping Scope');
+  }
+
+  /* ---------- ecrã da ordenação final: Mapping Rules de um outbound, ainda por escrever ---------- */
+
+  function reviewBody() {
+    return body(`
+      <div class="k-row" style="gap:10px;height:24px">${fa('fa_wand', 16)}<p class="k-h2">Outbound Mapping with AI</p></div>
+      <div class="k-tabs" style="margin-top:14px">
+        <div class="k-tab on" data-el="tab-transformation-rules">${fa('fa_file', 14)}<p>Transformation Rules</p></div>
+        <div class="k-tab" data-el="tab-transformation-logic">${fa('fa_code', 14)}<p>Transformation Logic</p></div>
+      </div>
+      <div class="k-row" style="margin-top:10px;align-items:flex-start;gap:13px;flex:1 1 auto;min-height:0">
+        <div class="k-card k-rules" data-el="rules-editor" style="flex:1 1 auto;align-self:stretch">
+          <p class="k-ph">Describe the transformation you want...</p>
+          ${btn('k-pri k-sm', 'generate-transformation', `${fa('fa_wand', 14)}<p>Generate Transformation</p>`, 'position:absolute;right:9px;bottom:9px')}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="k-side" data-el="show-target">${fa('fa_pin', 14)}<p>Show Target</p></div>
+          <div class="k-side" data-el="show-source">${fa('fa_db', 14)}<p>Show Source</p></div>
+        </div>
+      </div>`) + `
+      <div class="abs" style="left:543px;top:936px">${btn('k-sec2', 'back-mapping-scope', `${fa('fa_arrow_l', 14)}<p>Mapping Scope</p>`)}</div>
+      <div class="abs k-acts" style="right:24px;top:936px">${btn('k-pri', 'continue', `<p>Continue</p>${fa('fa_arrow_r', 14)}`, 'min-width:170px')}</div>`;
   }
 
   /* ---------- cenário: Mapping Scope ---------- */

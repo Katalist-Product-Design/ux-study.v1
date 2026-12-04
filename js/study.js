@@ -73,7 +73,9 @@
       rankEyebrow: 'Passo 3 de 3',
       rankTitle: 'Qual das versões preferes?',
       rankP: 'Estas são 5 versões do design. Duas delas são as que usaste nas tarefas. Ordena-as da que mais gostarias de usar para a que menos gostarias.',
-      rankHint: 'Arrasta os cartões para cima ou para baixo, ou usa as setas à direita.',
+      rankHint: 'Arrasta os cartões para cima ou para baixo, ou usa as setas à direita. Carrega numa imagem para ver o ecrã completo.',
+      zoom: 'Ver ecrã completo',
+      close: 'Fechar',
       rankTop: 'Preferida',
       version: 'Versão',
       up: 'Subir', down: 'Descer',
@@ -140,7 +142,9 @@
       rankEyebrow: 'Step 3 of 3',
       rankTitle: 'Which version do you prefer?',
       rankP: 'These are 5 versions of the design. Two of them are the ones you used in the tasks. Order them from the one you would most like to use to the one you would least like to use.',
-      rankHint: 'Drag the cards up or down, or use the arrows on the right.',
+      rankHint: 'Drag the cards up or down, or use the arrows on the right. Click a picture to see the full screen.',
+      zoom: 'View full screen',
+      close: 'Close',
       rankTop: 'Favourite',
       version: 'Version',
       up: 'Move up', down: 'Move down',
@@ -503,8 +507,50 @@
   // recorte do ecrã que aparece em cada cartão: título (com o X), metadados e wizard.
   // A escala acompanha a largura do cartão, até 0,9 do tamanho real.
   const MINI = { x: 529, y: 84, w: 1060, h: 178, max: 0.9 };
-  // todos os cartões com o mesmo wizard (o da versão D), para só o botão mudar
-  const RANK_SCENARIO = KT.OPTIONS.D.scenario;
+  // todos os cartões com o mesmo ecrã (Mapping Rules de um outbound, 4 passos feitos), para só o botão mudar
+  const RANK_SCENARIO = 'review';
+  const EXPAND = '<svg width="12" height="14" viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64l0 96c0 17.7 14.3 32 32 32s32-14.3 32-32l0-64 64 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L32 32zM64 352c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 96c0 17.7 14.3 32 32 32l96 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-64 0 0-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32l64 0 0 64c0 17.7 14.3 32 32 32s32-14.3 32-32l0-96c0-17.7-14.3-32-32-32l-96 0zM448 352c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 64-64 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c17.7 0 32-14.3 32-32l0-96z"/></svg>';
+  const XMARK = '<svg width="14" height="16" viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></svg>';
+
+  // ecrã completo de uma versão, por cima de tudo, com o fundo escurecido
+  function openZoom(key, opener) {
+    const box = document.createElement('div');
+    box.innerHTML = `
+      <div class="scrim lb-scrim"></div>
+      <div class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-t">
+        <div class="lb-head"><p class="lb-title" id="lb-t">${t('version')} ${key}</p>
+          <button type="button" class="lb-close" aria-label="${t('close')}" title="${t('close')}">${XMARK}</button></div>
+        <div class="lb-frame"><div class="lb-scaler">${KT.render(key, 'task', RANK_SCENARIO)}</div></div>
+      </div>`;
+    document.body.appendChild(box);
+    const frame = box.querySelector('.lb-frame');
+    const scaler = box.querySelector('.lb-scaler');
+    const closeBtn = box.querySelector('.lb-close');
+    const fit = () => {
+      const s = Math.min((innerWidth - 82) / 1600, (innerHeight - 126) / 1024, 1);
+      frame.style.width = Math.floor(1600 * s) + 'px';
+      frame.style.height = Math.floor(1024 * s) + 'px';
+      scaler.style.transform = `scale(${s})`;
+    };
+    const close = () => {
+      removeEventListener('resize', fit);
+      document.removeEventListener('keydown', onKey, true);
+      document.documentElement.classList.remove('no-scroll');
+      box.remove();
+      if (opener && document.body.contains(opener)) opener.focus();
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); } // o foco fica dentro da janela
+    };
+    fit();
+    addEventListener('resize', fit);
+    document.addEventListener('keydown', onKey, true);
+    document.documentElement.classList.add('no-scroll');
+    box.querySelector('.lb-scrim').onclick = close;
+    closeBtn.onclick = close;
+    closeBtn.focus();
+  }
   const GRIP = '<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><g fill="currentColor"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></g></svg>';
 
   function showRanking() {
@@ -531,8 +577,9 @@
           <span class="rank-grip">${GRIP}</span>
           <span class="rank-pos">${i + 1}</span>
           <div class="rank-body">
-            <span class="rank-name">${t('version')} ${k}</span>
-            <div class="mini"><div class="mini-in">${KT.render(k, 'task', RANK_SCENARIO)}</div></div>
+            <div class="rank-head"><span class="rank-name">${t('version')} ${k}</span>
+              <button type="button" class="rank-zoom" data-zoom="${k}">${EXPAND}<span>${t('zoom')}</span></button></div>
+            <div class="mini" data-zoom="${k}" title="${t('zoom')}"><div class="mini-in">${KT.render(k, 'task', RANK_SCENARIO)}</div></div>
           </div>
           <div class="rank-move">
             <button type="button" data-move="-1" aria-label="${t('up')}" title="${t('up')}" ${i === 0 ? 'disabled' : ''}>${CHEV('up')}</button>
@@ -571,6 +618,9 @@
     const isAfter = (li, e) => { const r = li.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; };
 
     function bind() {
+      list.querySelectorAll('[data-zoom]').forEach((z) => {
+        z.onclick = (e) => { e.stopPropagation(); openZoom(z.dataset.zoom, z.closest('.rank-item').querySelector('.rank-zoom')); };
+      });
       list.querySelectorAll('[data-move]').forEach((b) => {
         b.onclick = () => move(b.closest('.rank-item').dataset.key, Number(b.dataset.move));
       });
@@ -658,12 +708,12 @@
     const rt = document.getElementById('retry'); if (rt) rt.onclick = flush;
   }
 
-  /* ---------------- pré-visualização de um ecrã: ?ecra=A ou ?ecra=A-overview ---------------- */
+  /* ---------------- pré-visualização de um ecrã: ?ecra=A, ?ecra=A-overview ou ?ecra=A-final (ecrã da ordenação) ---------------- */
   function showPreview(spec) {
     const [k, pg] = spec.toUpperCase().split('-');
     const key = LETTERS.includes(k) ? k : 'A';
     const pageName = pg === 'OVERVIEW' ? 'overview' : 'task';
-    app.innerHTML = `<div class="preview"><div class="stage-scaler" id="scaler">${KT.render(key, pageName)}</div></div>`;
+    app.innerHTML = `<div class="preview"><div class="stage-scaler" id="scaler">${KT.render(key, pageName, pg === 'FINAL' ? RANK_SCENARIO : null)}</div></div>`;
     const scaler = document.getElementById('scaler');
     KT.wire(scaler.firstElementChild);
     const fit = () => {
