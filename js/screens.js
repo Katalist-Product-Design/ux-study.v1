@@ -5,14 +5,13 @@
  * O conteúdo de cada passo segue os ecrãs reais da aplicação.
  * O estudo escala o palco para caber no ecrã; os cliques ficam em coordenadas do palco.
  *
- * As 6 versões (variante interna) e o cenário fixo de cada uma.
- * A e C são as testadas nas tarefas; as 6 entram na ordenação final.
+ * As 5 versões (variante interna) e o cenário fixo de cada uma.
+ * A e C são as testadas nas tarefas; as 5 entram na ordenação final.
  *   A  headerPill  : botão Overview na linha de metadados, antes de Application   (cenário Filters)
  *   B  stepSquare  : Overview como passo 0 do wizard, ícone sem contorno           (cenário Pre-Execution)
  *   C  stepRound   : Overview como passo 0 do wizard, círculo com contorno         (cenário Mapping Scope)
  *   D  pillLeft    : botão Overview à esquerda dos passos (o padrão atual)         (cenário Mapping Rules, inbound)
  *   E  stepBox     : Overview como passo 0 do wizard, quadrado com contorno        (cenário Pre-Execution, como B)
- *   F  titlePill   : botão Overview na linha do título, ao lado do X               (cenário Filters, como A)
  *
  * Na ordenação final, todas as versões aparecem com o wizard da versão D (cenário rules),
  * para a única diferença entre os cartões ser o botão Overview.
@@ -28,7 +27,6 @@
     C: { key: 'C', variant: 'stepRound', design: 'Passo 0 do wizard, círculo com contorno', scenario: 'scope' },
     D: { key: 'D', variant: 'pillLeft', design: 'Botão à esquerda do wizard', scenario: 'rules' },
     E: { key: 'E', variant: 'stepBox', design: 'Passo 0 do wizard, quadrado com contorno', scenario: 'preexec' },
-    F: { key: 'F', variant: 'titlePill', design: 'Botão no título, ao lado do X', scenario: 'filters' },
   };
 
   /* Ícones do DS e da aplicação (Font Awesome). Ficam embutidos para herdarem a cor do texto (currentColor). */
@@ -200,7 +198,7 @@
       <p class="abs k-foot" style="left:1421px;top:998px">Katalist app version: 1.0.0</p>`;
   }
 
-  /* ---------- botão Overview (A, D e F) ---------- */
+  /* ---------- botão Overview (A e D) ---------- */
 
   const ovButton = (on) =>
     `<div class="k-ovb${on ? ' on' : ''}" data-el="target">${ic('ov_dark')}<p>Overview</p></div>`;
@@ -214,11 +212,6 @@
       <p><b>Direction:</b> ${flow.direction}</p>`;
 
   function meta(opt, ov, flow) {
-    if (opt.variant === 'titlePill') {
-      // F: o botão fica na linha do título, à esquerda do X, centrado com ele
-      return `<div class="abs k-meta" data-el="meta" style="left:543px;top:137px">${metaTexts(flow)}</div>
-      <div class="abs" style="right:61px;top:91px">${ovButton(ov)}</div>`;
-    }
     if (opt.variant !== 'headerPill') {
       return `<div class="abs k-meta" data-el="meta" style="left:543px;top:137px">${metaTexts(flow)}</div>`;
     }

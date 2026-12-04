@@ -1,7 +1,7 @@
 /*
  * Fluxo do estudo: boas-vindas, questionário inicial, 2 tarefas (versões A e C,
  * cada uma com o seu cenário fixo, por ordem contrabalançada), ordenação final
- * das 6 versões com uma justificação opcional, e agradecimento.
+ * das 5 versões com uma justificação opcional, e agradecimento.
  * A pergunta sobre voltar à informação do data flow está no questionário inicial.
  * Todos os cliques e tempos são medidos aqui e enviados para o Google Sheets.
  */
@@ -10,7 +10,10 @@
   const KT = window.KT;
   const params = new URLSearchParams(location.search);
   const IS_TEST = params.has('teste') || params.has('test');
-  const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']; // as 6 versões da ordenação final
+  const LETTERS = ['A', 'B', 'C', 'D', 'E']; // as 5 versões da ordenação final
+  // ordem inicial da ordenação: A em 1.º, D em último, as outras sorteadas pelo meio
+  const RANK_FIRST = 'A';
+  const RANK_LAST = 'D';
   // só A e C são testadas nas tarefas; metade das pessoas vê A primeiro, a outra metade C
   const ORDERS = [['A', 'C'], ['C', 'A']];
   const N_TASKS = ORDERS[0].length;
@@ -27,7 +30,7 @@
       testMode: 'Modo de teste',
       welcomeEyebrow: 'Estudo de usabilidade',
       welcomeTitle: 'Ajuda-nos a escolher o melhor design',
-      welcomeP1: 'Vais fazer 2 tarefas curtas em ecrãs da Katalist. Em cada tarefa o ecrã tem uma versão diferente do design. No fim, vês 6 versões do design e ordenas-as pela tua preferência.',
+      welcomeP1: 'Vais fazer 2 tarefas curtas em ecrãs da Katalist. Em cada tarefa o ecrã tem uma versão diferente do design. No fim, vês 5 versões do design e ordenas-as pela tua preferência.',
       welcomeP2: 'Estamos a testar o design, não a ti. Não há respostas certas nem erradas.',
       welcomeTime: 'Demora cerca de 4 minutos. Usa o browser com a janela maximizada.',
       start: 'Começar',
@@ -69,7 +72,7 @@
       toRanking: 'Continuar',
       rankEyebrow: 'Passo 3 de 3',
       rankTitle: 'Qual das versões preferes?',
-      rankP: 'Estas são 6 versões do design. Duas delas são as que usaste nas tarefas. Ordena-as da que mais gostarias de usar para a que menos gostarias.',
+      rankP: 'Estas são 5 versões do design. Duas delas são as que usaste nas tarefas. Ordena-as da que mais gostarias de usar para a que menos gostarias.',
       rankHint: 'Arrasta os cartões para cima ou para baixo, ou usa as setas à direita.',
       rankTop: 'Preferida',
       version: 'Versão',
@@ -95,7 +98,7 @@
       testMode: 'Test mode',
       welcomeEyebrow: 'Usability study',
       welcomeTitle: 'Help us choose the best design',
-      welcomeP1: 'You will do 2 short tasks on Katalist screens. In each task the screen has a different version of the design. At the end, you see 6 versions of the design and rank them by preference.',
+      welcomeP1: 'You will do 2 short tasks on Katalist screens. In each task the screen has a different version of the design. At the end, you see 5 versions of the design and rank them by preference.',
       welcomeP2: 'We are testing the design, not you. There are no right or wrong answers.',
       welcomeTime: 'It takes about 4 minutes. Please keep your browser window maximised.',
       start: 'Start',
@@ -136,7 +139,7 @@
       toRanking: 'Continue',
       rankEyebrow: 'Step 3 of 3',
       rankTitle: 'Which version do you prefer?',
-      rankP: 'These are 6 versions of the design. Two of them are the ones you used in the tasks. Order them from the one you would most like to use to the one you would least like to use.',
+      rankP: 'These are 5 versions of the design. Two of them are the ones you used in the tasks. Order them from the one you would most like to use to the one you would least like to use.',
       rankHint: 'Drag the cards up or down, or use the arrows on the right.',
       rankTop: 'Favourite',
       version: 'Version',
@@ -167,7 +170,7 @@
     participant: null,
     order: ORDERS[Math.floor(Math.random() * ORDERS.length)].slice(),
     index: 0,
-    ranking: shuffle(LETTERS.slice()),
+    ranking: [RANK_FIRST].concat(shuffle(LETTERS.filter((k) => k !== RANK_FIRST && k !== RANK_LAST)), [RANK_LAST]),
     why: '',
     log: [],
   };
