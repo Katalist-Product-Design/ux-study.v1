@@ -1,28 +1,37 @@
 /*
  * Ecrãs do wizard de Data Flows (Katalist), alinhados com o Katalist Design System.
- * A composição segue o ecrã "Dataflow - Step 4" do Figma do DS (1600 x 1024):
- * cabeçalho, menu, lista de data flows, título, metadados, wizard de 6 passos,
- * barra de ações e rodapé. O formulário usa os campos de configuração do DS.
+ * A moldura segue o ecrã "Dataflow - Step 4" do Figma do DS (1600 x 1024):
+ * cabeçalho, menu, lista de data flows, título, metadados, wizard, barra de ações e rodapé.
+ * O conteúdo de cada passo segue os ecrãs reais da aplicação.
  * O estudo escala o palco para caber no ecrã; os cliques ficam em coordenadas do palco.
  *
- * As 4 opções (variante interna):
- *   A  headerPill  : botão Overview na linha de metadados, antes de Application
- *   B  stepSquare  : Overview como passo 0 do wizard, ícone sem contorno
- *   C  stepRound   : Overview como passo 0 do wizard, círculo com contorno
- *   D  pillLeft    : botão Overview à esquerda dos passos (o padrão do DS)
+ * As 6 versões (variante interna) e o cenário fixo de cada uma.
+ * A e C são as testadas nas tarefas; as 6 entram na ordenação final.
+ *   A  headerPill  : botão Overview na linha de metadados, antes de Application   (cenário Filters)
+ *   B  stepSquare  : Overview como passo 0 do wizard, ícone sem contorno           (cenário Pre-Execution)
+ *   C  stepRound   : Overview como passo 0 do wizard, círculo com contorno         (cenário Mapping Scope)
+ *   D  pillLeft    : botão Overview à esquerda dos passos (o padrão atual)         (cenário Mapping Rules, inbound)
+ *   E  stepBox     : Overview como passo 0 do wizard, quadrado com contorno        (cenário Pre-Execution, como B)
+ *   F  titlePill   : botão Overview na linha do título, ao lado do X               (cenário Filters, como A)
+ *
+ * Na ordenação final, todas as versões aparecem com o wizard da versão D (cenário rules),
+ * para a única diferença entre os cartões ser o botão Overview.
  *
  * Cada elemento clicável tem data-el, que é o que fica registado nos cliques.
+ * O único caminho para a página de informação é o botão Overview (data-el="target"):
+ * em nenhum cenário o botão de baixo à esquerda leva lá, vai sempre para o passo anterior.
  */
 (function () {
   const OPTIONS = {
-    A: { key: 'A', variant: 'headerPill', design: 'Botão no cabeçalho, antes de Application' },
-    B: { key: 'B', variant: 'stepSquare', design: 'Passo 0 do wizard, ícone sem contorno' },
-    C: { key: 'C', variant: 'stepRound', design: 'Passo 0 do wizard, círculo com contorno' },
-    D: { key: 'D', variant: 'pillLeft', design: 'Botão à esquerda do wizard' },
+    A: { key: 'A', variant: 'headerPill', design: 'Botão no cabeçalho, antes de Application', scenario: 'filters' },
+    B: { key: 'B', variant: 'stepSquare', design: 'Passo 0 do wizard, ícone sem contorno', scenario: 'preexec' },
+    C: { key: 'C', variant: 'stepRound', design: 'Passo 0 do wizard, círculo com contorno', scenario: 'scope' },
+    D: { key: 'D', variant: 'pillLeft', design: 'Botão à esquerda do wizard', scenario: 'rules' },
+    E: { key: 'E', variant: 'stepBox', design: 'Passo 0 do wizard, quadrado com contorno', scenario: 'preexec' },
+    F: { key: 'F', variant: 'titlePill', design: 'Botão no título, ao lado do X', scenario: 'filters' },
   };
 
-  /* Ícones do DS (Font Awesome Classic), exportados do Figma do DS.
-     Ficam embutidos para herdarem a cor do texto (currentColor). */
+  /* Ícones do DS e da aplicação (Font Awesome). Ficam embutidos para herdarem a cor do texto (currentColor). */
   const ICONS = {
     hdr_gear: ["0 0 18 18", "<path d=\"M9.00039 0.900029C9.23664 0.900029 9.45883 1.02378 9.57977 1.22909L11.1407 3.83347L14.0882 3.09378C14.3188 3.03753 14.5635 3.10503 14.7295 3.27097C14.8954 3.4369 14.9629 3.6844 14.9066 3.91222L14.167 6.8569L16.7741 8.41784C16.9766 8.53878 17.1032 8.76097 17.1032 8.99722C17.1032 9.23347 16.9795 9.45565 16.7741 9.57659L14.167 11.1403L14.9066 14.085C14.9629 14.3157 14.8954 14.5603 14.7295 14.7263C14.5635 14.8922 14.316 14.9625 14.0882 14.9063L11.1435 14.1666L9.58258 16.7738C9.46164 16.9763 9.23945 17.1028 9.0032 17.1028C8.76695 17.1028 8.54477 16.9791 8.42383 16.7738L6.86008 14.1666L3.91539 14.9063C3.68477 14.9625 3.44289 14.895 3.27414 14.7291C3.10539 14.5632 3.03789 14.3157 3.09414 14.085L3.83102 11.1403L1.22664 9.5794C1.02414 9.45565 0.900391 9.23628 0.900391 9.00003C0.900391 8.76378 1.02414 8.54159 1.22945 8.42065L3.83383 6.85972L3.09414 3.91222C3.03789 3.68159 3.10258 3.43972 3.27133 3.27097C3.44008 3.10222 3.68477 3.03753 3.91539 3.09378L6.86008 3.83065L8.42102 1.22628L8.47164 1.15315C8.5982 0.992842 8.79227 0.897217 9.00039 0.897217V0.900029ZM9.00039 4.95003C6.76445 4.95003 4.95039 6.76409 4.95039 9.00003C4.95039 11.236 6.76445 13.05 9.00039 13.05C11.2363 13.05 13.0504 11.236 13.0504 9.00003C13.0504 6.76409 11.2363 4.95003 9.00039 4.95003ZM9.00039 11.7C7.50977 11.7 6.30039 10.4907 6.30039 9.00003C6.30039 7.5094 7.50977 6.30003 9.00039 6.30003C10.491 6.30003 11.7004 7.5094 11.7004 9.00003C11.7004 10.4907 10.491 11.7 9.00039 11.7Z\" fill=\"currentColor\"/>"],
     hdr_user: ["0 0 18 18", "<path d=\"M9 8.775C10.8647 8.775 12.375 7.26469 12.375 5.4C12.375 3.53531 10.8647 2.025 9 2.025C7.13531 2.025 5.625 3.53531 5.625 5.4C5.625 7.26469 7.13531 8.775 9 8.775ZM8.16469 10.35C5.39437 10.35 3.15 12.5944 3.15 15.3647C3.15 15.8259 3.52406 16.2 3.98531 16.2H14.0147C14.4759 16.2 14.85 15.8259 14.85 15.3647C14.85 12.5944 12.6056 10.35 9.83531 10.35H8.16469Z\" fill=\"currentColor\"/>"],
@@ -44,6 +53,28 @@
     check: ["0 0 16 16", "<path d=\"M13.27 3.3525C13.6275 3.6125 13.7075 4.1125 13.4475 4.47L7.0475 13.27C6.91 13.46 6.6975 13.5775 6.4625 13.5975C6.2275 13.6175 6 13.53 5.835 13.365L2.635 10.165C2.3225 9.8525 2.3225 9.345 2.635 9.0325C2.9475 8.72 3.455 8.72 3.7675 9.0325L6.305 11.57L12.155 3.5275C12.415 3.17 12.915 3.09 13.2725 3.35L13.27 3.3525Z\" fill=\"currentColor\"/>"],
     lock: ["0 0 16 16", "<path d=\"M6.4 4V5.6H9.6V4C9.6 3.1175 8.8825 2.4 8 2.4C7.1175 2.4 6.4 3.1175 6.4 4ZM4.8 5.6V4C4.8 2.2325 6.2325 0.8 8 0.8C9.7675 0.8 11.2 2.2325 11.2 4V5.6C12.0825 5.6 12.8 6.3175 12.8 7.2V12.8C12.8 13.6825 12.0825 14.4 11.2 14.4H4.8C3.9175 14.4 3.2 13.6825 3.2 12.8V7.2C3.2 6.3175 3.9175 5.6 4.8 5.6Z\" fill=\"currentColor\"/>"],
     edit: ["0 0 18 18", "<path d=\"M15.0637 2.41031C14.4478 1.79437 13.4522 1.79437 12.8362 2.41031L12.15 3.09656L14.9034 5.85L15.5897 5.16375C16.2056 4.54781 16.2056 3.55219 15.5897 2.93625L15.0637 2.41031ZM6.64875 8.59781C6.47719 8.76937 6.345 8.98031 6.26906 9.21375L5.43656 11.7112C5.355 11.9531 5.41969 12.2203 5.59969 12.4031C5.77969 12.5859 6.04687 12.6478 6.29156 12.5662L8.78906 11.7337C9.01969 11.6578 9.23062 11.5256 9.405 11.3541L13.95 6.80344L11.1966 4.05L6.64875 8.59781ZM4.5 3.6C3.00938 3.6 1.8 4.80937 1.8 6.3V13.5C1.8 14.9906 3.00938 16.2 4.5 16.2H11.7C13.1906 16.2 14.4 14.9906 14.4 13.5V10.8C14.4 10.3022 13.9978 9.9 13.5 9.9C13.0022 9.9 12.6 10.3022 12.6 10.8V13.5C12.6 13.9978 12.1978 14.4 11.7 14.4H4.5C4.00219 14.4 3.6 13.9978 3.6 13.5V6.3C3.6 5.80219 4.00219 5.4 4.5 5.4H7.2C7.69781 5.4 8.1 4.99781 8.1 4.5C8.1 4.00219 7.69781 3.6 7.2 3.6H4.5Z\" fill=\"currentColor\"/>"],
+    /* Font Awesome Free 6 (os mesmos ícones da aplicação), viewBox nativo.
+       Font Awesome Free by @fontawesome, https://fontawesome.com, ícones com licença CC BY 4.0 */
+    fa_undo: ["0 0 512 512","<path d=\"M48.5 224L40 224c-13.3 0-24-10.7-24-24L16 72c0-9.7 5.8-18.5 14.8-22.2s19.3-1.7 26.2 5.2L98.6 96.6c87.6-86.5 228.7-86.2 315.8 1c87.5 87.5 87.5 229.3 0 316.8s-229.3 87.5-316.8 0c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0c62.5 62.5 163.8 62.5 226.3 0s62.5-163.8 0-226.3c-62.2-62.2-162.7-62.5-225.3-1L185 183c6.9 6.9 8.9 17.2 5.2 26.2s-12.5 14.8-22.2 14.8L48.5 224z\" fill=\"currentColor\"/>"],
+    fa_save: ["0 0 448 512","<path d=\"M48 96l0 320c0 8.8 7.2 16 16 16l320 0c8.8 0 16-7.2 16-16l0-245.5c0-4.2-1.7-8.3-4.7-11.3l33.9-33.9c12 12 18.7 28.3 18.7 45.3L448 416c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 96C0 60.7 28.7 32 64 32l245.5 0c17 0 33.3 6.7 45.3 18.7l74.5 74.5-33.9 33.9L320.8 84.7c-.3-.3-.5-.5-.8-.8L320 184c0 13.3-10.7 24-24 24l-192 0c-13.3 0-24-10.7-24-24L80 80 64 80c-8.8 0-16 7.2-16 16zm80-16l0 80 144 0 0-80L128 80zm32 240a64 64 0 1 1 128 0 64 64 0 1 1 -128 0z\" fill=\"currentColor\"/>"],
+    fa_search: ["0 0 512 512","<path d=\"M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z\" fill=\"currentColor\"/>"],
+    fa_filter: ["0 0 512 512","<path d=\"M3.9 54.9C10.5 40.9 24.5 32 40 32l432 0c15.5 0 29.5 8.9 36.1 22.9s4.6 30.5-5.2 42.5L320 320.9 320 448c0 12.1-6.8 23.2-17.7 28.6s-23.8 4.3-33.5-3l-64-48c-8.1-6-12.8-15.5-12.8-25.6l0-79.1L9 97.3C-.7 85.4-2.8 68.8 3.9 54.9z\" fill=\"currentColor\"/>"],
+    fa_plus: ["0 0 448 512","<path d=\"M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 144L48 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l144 0 0 144c0 17.7 14.3 32 32 32s32-14.3 32-32l0-144 144 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-144 0 0-144z\" fill=\"currentColor\"/>"],
+    fa_edit: ["0 0 512 512","<path d=\"M441 58.9L453.1 71c9.4 9.4 9.4 24.6 0 33.9L424 134.1 377.9 88 407 58.9c9.4-9.4 24.6-9.4 33.9 0zM209.8 256.2L344 121.9 390.1 168 255.8 302.2c-2.9 2.9-6.5 5-10.4 6.1l-58.5 16.7 16.7-58.5c1.1-3.9 3.2-7.5 6.1-10.4zM373.1 25L175.8 222.2c-8.7 8.7-15 19.4-18.3 31.1l-28.6 100c-2.4 8.4-.1 17.4 6.1 23.6s15.2 8.5 23.6 6.1l100-28.6c11.8-3.4 22.5-9.7 31.1-18.3L487 138.9c28.1-28.1 28.1-73.7 0-101.8L474.9 25C446.8-3.1 401.2-3.1 373.1 25zM88 64C39.4 64 0 103.4 0 152L0 424c0 48.6 39.4 88 88 88l272 0c48.6 0 88-39.4 88-88l0-112c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 112c0 22.1-17.9 40-40 40L88 464c-22.1 0-40-17.9-40-40l0-272c0-22.1 17.9-40 40-40l112 0c13.3 0 24-10.7 24-24s-10.7-24-24-24L88 64z\" fill=\"currentColor\"/>"],
+    fa_trash: ["0 0 448 512","<path d=\"M170.5 51.6L151.5 80l145 0-19-28.4c-1.5-2.2-4-3.6-6.7-3.6l-93.7 0c-2.7 0-5.2 1.3-6.7 3.6zm147-26.6L354.2 80 368 80l48 0 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-8 0 0 304c0 44.2-35.8 80-80 80l-224 0c-44.2 0-80-35.8-80-80l0-304-8 0c-13.3 0-24-10.7-24-24S10.7 80 24 80l8 0 48 0 13.8 0 36.7-55.1C140.9 9.4 158.4 0 177.1 0l93.7 0c18.7 0 36.2 9.4 46.6 24.9zM80 128l0 304c0 17.7 14.3 32 32 32l224 0c17.7 0 32-14.3 32-32l0-304L80 128zm80 64l0 208c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-208c0-8.8 7.2-16 16-16s16 7.2 16 16zm80 0l0 208c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-208c0-8.8 7.2-16 16-16s16 7.2 16 16zm80 0l0 208c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-208c0-8.8 7.2-16 16-16s16 7.2 16 16z\" fill=\"currentColor\"/>"],
+    fa_refresh: ["0 0 512 512","<path d=\"M105.1 202.6c7.7-21.8 20.2-42.3 37.8-59.8c62.5-62.5 163.8-62.5 226.3 0L386.3 160 352 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l111.5 0c0 0 0 0 0 0l.4 0c17.7 0 32-14.3 32-32l0-112c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 35.2L414.4 97.6c-87.5-87.5-229.3-87.5-316.8 0C73.2 122 55.6 150.7 44.8 181.4c-5.9 16.7 2.9 34.9 19.5 40.8s34.9-2.9 40.8-19.5zM39 289.3c-5 1.5-9.8 4.2-13.7 8.2c-4 4-6.7 8.8-8.1 14c-.3 1.2-.6 2.5-.8 3.8c-.3 1.7-.4 3.4-.4 5.1L16 432c0 17.7 14.3 32 32 32s32-14.3 32-32l0-35.1 17.6 17.5c0 0 0 0 0 0c87.5 87.4 229.3 87.4 316.7 0c24.4-24.4 42.1-53.1 52.9-83.8c5.9-16.7-2.9-34.9-19.5-40.8s-34.9 2.9-40.8 19.5c-7.7 21.8-20.2 42.3-37.8 59.8c-62.5 62.5-163.8 62.5-226.3 0l-.1-.1L125.6 352l34.4 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L48.4 288c-1.6 0-3.2 .1-4.8 .3s-3.1 .5-4.6 1z\" fill=\"currentColor\"/>"],
+    fa_play: ["0 0 384 512","<path d=\"M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80L0 432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z\" fill=\"currentColor\"/>"],
+    fa_wand: ["0 0 576 512","<path d=\"M234.7 42.7L197 56.8c-3 1.1-5 4-5 7.2s2 6.1 5 7.2l37.7 14.1L248.8 123c1.1 3 4 5 7.2 5s6.1-2 7.2-5l14.1-37.7L315 71.2c3-1.1 5-4 5-7.2s-2-6.1-5-7.2L277.3 42.7 263.2 5c-1.1-3-4-5-7.2-5s-6.1 2-7.2 5L234.7 42.7zM46.1 395.4c-18.7 18.7-18.7 49.1 0 67.9l34.6 34.6c18.7 18.7 49.1 18.7 67.9 0L529.9 116.5c18.7-18.7 18.7-49.1 0-67.9L495.3 14.1c-18.7-18.7-49.1-18.7-67.9 0L46.1 395.4zM484.6 82.6l-105 105-23.3-23.3 105-105 23.3 23.3zM7.5 117.2C3 118.9 0 123.2 0 128s3 9.1 7.5 10.8L64 160l21.2 56.5c1.7 4.5 6 7.5 10.8 7.5s9.1-3 10.8-7.5L128 160l56.5-21.2c4.5-1.7 7.5-6 7.5-10.8s-3-9.1-7.5-10.8L128 96 106.8 39.5C105.1 35 100.8 32 96 32s-9.1 3-10.8 7.5L64 96 7.5 117.2zm352 256c-4.5 1.7-7.5 6-7.5 10.8s3 9.1 7.5 10.8L416 416l21.2 56.5c1.7 4.5 6 7.5 10.8 7.5s9.1-3 10.8-7.5L480 416l56.5-21.2c4.5-1.7 7.5-6 7.5-10.8s-3-9.1-7.5-10.8L480 352l-21.2-56.5c-1.7-4.5-6-7.5-10.8-7.5s-9.1 3-10.8 7.5L416 352l-56.5 21.2z\" fill=\"currentColor\"/>"],
+    fa_file: ["0 0 384 512","<path d=\"M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-288-128 0c-17.7 0-32-14.3-32-32L224 0 64 0zM256 0l0 128 128 0L256 0zM112 256l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16z\" fill=\"currentColor\"/>"],
+    fa_code: ["0 0 640 512","<path d=\"M392.8 1.2c-17-4.9-34.7 5-39.6 22l-128 448c-4.9 17 5 34.7 22 39.6s34.7-5 39.6-22l128-448c4.9-17-5-34.7-22-39.6zm80.6 120.1c-12.5 12.5-12.5 32.8 0 45.3L562.7 256l-89.4 89.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l112-112c12.5-12.5 12.5-32.8 0-45.3l-112-112c-12.5-12.5-32.8-12.5-45.3 0zm-306.7 0c-12.5-12.5-32.8-12.5-45.3 0l-112 112c-12.5 12.5-12.5 32.8 0 45.3l112 112c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256l89.4-89.4c12.5-12.5 12.5-32.8 0-45.3z\" fill=\"currentColor\"/>"],
+    fa_db: ["0 0 448 512","<path d=\"M448 80l0 48c0 44.2-100.3 80-224 80S0 172.2 0 128L0 80C0 35.8 100.3 0 224 0S448 35.8 448 80zM393.2 214.7c20.8-7.4 39.9-16.9 54.8-28.6L448 288c0 44.2-100.3 80-224 80S0 332.2 0 288L0 186.1c14.9 11.8 34 21.2 54.8 28.6C99.7 230.7 159.5 240 224 240s124.3-9.3 169.2-25.3zM0 346.1c14.9 11.8 34 21.2 54.8 28.6C99.7 390.7 159.5 400 224 400s124.3-9.3 169.2-25.3c20.8-7.4 39.9-16.9 54.8-28.6l0 85.9c0 44.2-100.3 80-224 80S0 476.2 0 432l0-85.9z\" fill=\"currentColor\"/>"],
+    fa_pin: ["0 0 384 512","<path d=\"M215.7 499.2C267 435 384 279.4 384 192C384 86 298 0 192 0S0 86 0 192c0 87.4 117 243 168.3 307.2c12.3 15.3 35.1 15.3 47.4 0zM192 128a64 64 0 1 1 0 128 64 64 0 1 1 0-128z\" fill=\"currentColor\"/>"],
+    fa_upload: ["0 0 448 512","<path d=\"M246.6 9.4c-12.5-12.5-32.8-12.5-45.3 0l-128 128c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 109.3 192 320c0 17.7 14.3 32 32 32s32-14.3 32-32l0-210.7 73.4 73.4c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-128-128zM64 352c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 64c0 53 43 96 96 96l256 0c53 0 96-43 96-96l0-64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 64c0 17.7-14.3 32-32 32L96 448c-17.7 0-32-14.3-32-32l0-64z\" fill=\"currentColor\"/>"],
+    fa_chev_r: ["0 0 320 512","<path d=\"M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z\" fill=\"currentColor\"/>"],
+    fa_caret: ["0 0 320 512","<path d=\"M137.4 374.6c12.5 12.5 32.8 12.5 45.3 0l128-128c9.2-9.2 11.9-22.9 6.9-34.9s-16.6-19.8-29.6-19.8L32 192c-12.9 0-24.6 7.8-29.6 19.8s-2.2 25.7 6.9 34.9l128 128z\" fill=\"currentColor\"/>"],
+    fa_arrow_l: ["0 0 448 512","<path d=\"M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.2 288 416 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-306.7 0L214.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z\" fill=\"currentColor\"/>"],
+    fa_arrow_r: ["0 0 448 512","<path d=\"M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z\" fill=\"currentColor\"/>"],
+    fa_check: ["0 0 448 512","<path d=\"M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z\" fill=\"currentColor\"/>"],
   };
 
   // ícone no tamanho do Figma; w e h mudam a escala quando preciso
@@ -52,9 +83,49 @@
     const d = vb.split(' ').map(Number);
     return `<svg class="k-ic${cls ? ' ' + cls : ''}" width="${w || d[2]}" height="${h || d[3]}" viewBox="${vb}" aria-hidden="true">${paths}</svg>`;
   }
+  // ícone Font Awesome com h px de altura (a largura segue a proporção do ícone)
+  function fa(name, h, cls) {
+    const d = ICONS[name][0].split(' ').map(Number);
+    return ic(name, Math.round((h * d[2] / d[3]) * 100) / 100, h, cls);
+  }
 
   const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const chev = '<svg class="k-chev" width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden="true"><path d="M10 1L5.5 5L1 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+  /* ---------- data flows usados nos cenários ---------- */
+
+  const FLOWS = {
+    out: {
+      name: 'Party To AS400', direction: 'Outbound', id: '55',
+      steps: [
+        { label: 'Connector', kind: 'req' },
+        { label: 'Pre-Execution', kind: 'opt' },
+        { label: 'Filters', kind: 'opt' },
+        { label: 'Mapping Scope', kind: 'req' },
+        { label: 'Mapping Rules', kind: 'lock' },
+        { label: 'Post-Execution', kind: 'opt' },
+      ],
+    },
+    // file inbound: 5 passos, sem Filters
+    in: {
+      name: 'Party From AS400', direction: 'Inbound', id: '61',
+      steps: [
+        { label: 'Connector', kind: 'req' },
+        { label: 'Pre-Execution', kind: 'opt' },
+        { label: 'Mapping Scope', kind: 'req' },
+        { label: 'Mapping Rules', kind: 'req' },
+        { label: 'Post-Execution', kind: 'opt' },
+      ],
+    },
+  };
+
+  /* Cenários: passo aberto, passos já feitos e cor de cada troço do wizard
+     (p = caminho até ao passo aberto, ok = feito, g = por fazer), como na aplicação. */
+  const SCENARIOS = {
+    preexec: { flow: 'out', active: 2, done: [], lines: ['p', 'g', 'g', 'g', 'g'], body: preExecBody },
+    filters: { flow: 'out', active: 3, done: [2], lines: ['p', 'ok', 'p', 'g', 'g'], body: filtersBody },
+    rules: { flow: 'in', active: 4, done: [1, 2, 3], lines: ['ok', 'ok', 'p', 'g'], body: rulesBody },
+    scope: { flow: 'out', active: 4, done: [], lines: ['p', 'p', 'p', 'g', 'g'], body: scopeBody },
+  };
 
   /* ---------- cabeçalho, menu, lista e rodapé (iguais em todas as opções) ---------- */
 
@@ -110,7 +181,8 @@
   const record = (label, top, on) =>
     `<div class="abs k-rec${on ? ' on' : ''}" data-el="list-${slug(label)}" style="left:279px;top:${top}px"><p>${label}</p></div>`;
 
-  function frame() {
+  function frame(flow) {
+    const recs = ['Party To AS400', 'Party From AS400', 'Party To Shopify', 'Item to Claires'];
     return `
       ${topBar()}
       ${menu()}
@@ -119,10 +191,8 @@
       <div class="abs k-hl" style="left:255px;top:172px;width:1321px"></div>
       <p class="abs k-h1" style="left:279px;top:100px">Data Flows</p>
       <div class="abs k-ko" data-el="list-collapse" style="left:488px;top:90px">${ic('chevron_collapse', 18, 18, 'flip')}</div>
-      ${record('Party To AS400', 192, true)}
-      ${record('Party To Shopify', 238)}
-      ${record('Item to Claires', 284)}
-      <p class="abs k-h1" data-el="title" style="left:543px;top:100px">Party To AS400</p>
+      ${recs.map((r, i) => record(r, 192 + i * 46, r === flow.name)).join('')}
+      <p class="abs k-h1" data-el="title" style="left:543px;top:100px">${flow.name}</p>
       <div class="abs k-ko" data-el="close" style="left:1551px;top:91px">${ic('close')}</div>
       <div class="abs k-al" style="left:543px;top:924px;width:1033px"></div>
       <div class="abs k-fl" style="left:255px;top:985px;width:1345px"></div>
@@ -130,129 +200,203 @@
       <p class="abs k-foot" style="left:1421px;top:998px">Katalist app version: 1.0.0</p>`;
   }
 
-  /* ---------- botão Overview (A e D) ---------- */
+  /* ---------- botão Overview (A, D e F) ---------- */
 
   const ovButton = (on) =>
     `<div class="k-ovb${on ? ' on' : ''}" data-el="target">${ic('ov_dark')}<p>Overview</p></div>`;
 
   /* ---------- linha de metadados por baixo do título ---------- */
 
-  const metaTexts = `
+  const metaTexts = (flow) => `
       <p style="white-space:pre"><b>Application:</b>  AS400 Chicago • Version 1.0.0</p>
       <p><b>Connector:</b> AS400 FTP</p>
       <p><b>Entity:</b> Party</p>
-      <p><b>Direction:</b> Outbound</p>`;
+      <p><b>Direction:</b> ${flow.direction}</p>`;
 
-  function meta(opt, ov) {
+  function meta(opt, ov, flow) {
+    if (opt.variant === 'titlePill') {
+      // F: o botão fica na linha do título, à esquerda do X, centrado com ele
+      return `<div class="abs k-meta" data-el="meta" style="left:543px;top:137px">${metaTexts(flow)}</div>
+      <div class="abs" style="right:61px;top:91px">${ovButton(ov)}</div>`;
+    }
     if (opt.variant !== 'headerPill') {
-      return `<div class="abs k-meta" data-el="meta" style="left:543px;top:137px">${metaTexts}</div>`;
+      return `<div class="abs k-meta" data-el="meta" style="left:543px;top:137px">${metaTexts(flow)}</div>`;
     }
     // A: o botão fica na linha dos metadados, centrado com o texto (que fica no mesmo sítio das outras opções)
-    return `<div class="abs k-meta" style="left:543px;top:126px;height:32px">${ovButton(ov)}<span class="k-sep"></span><div class="k-meta" data-el="meta">${metaTexts}</div></div>`;
+    return `<div class="abs k-meta" style="left:543px;top:126px;height:32px">${ovButton(ov)}<span class="k-sep"></span><div class="k-meta" data-el="meta">${metaTexts(flow)}</div></div>`;
   }
 
-  /* ---------- wizard (estado "Not started" do DS) ---------- */
+  /* ---------- wizard ---------- */
 
-  const STEPS = [
-    { n: 1, label: 'Connector', kind: 'req' },
-    { n: 2, label: 'Pre-Execution', kind: 'opt' },
-    { n: 3, label: 'Filters', kind: 'opt' },
-    { n: 4, label: 'Mapping Scope', kind: 'req' },
-    { n: 5, label: 'Mapping Rules', kind: 'lock' },
-    { n: 6, label: 'Post-Execution', kind: 'opt' },
-  ];
-
-  function step(s, i, activeN) {
-    const st = s.n === activeN ? 'sel' : s.kind;
-    const last = i === STEPS.length - 1;
-    const dot = st === 'lock' ? ic('lock') : s.n;
-    const tip = st === 'lock' ? '<span class="k-tip">Complete Mapping Scope first</span>' : '';
+  function step(s, i, n, state, lines) {
+    const kind = state.active === n ? 'sel' : state.done.includes(n) ? 'done' : s.kind;
+    const dot = kind === 'lock' ? ic('lock') : kind === 'done' ? ic('check') : n;
+    const tip = kind === 'lock' ? '<span class="k-tip">Complete Mapping Scope first</span>' : '';
+    const left = i === 0 ? 'off' : lines[i - 1];
+    const right = i === lines.length ? 'off' : lines[i];
     return `
-      <div class="k-step" data-el="step-${s.n}-${slug(s.label)}">
-        <div class="k-wrow"><i class="k-wl l${i === 0 ? ' off' : ''}"></i><div class="k-dot is-${st}">${dot}</div><i class="k-wl r${last ? ' off' : ''}"></i></div>
-        <p class="k-cap is-${st}">${s.label}</p>${tip}
+      <div class="k-step${kind === 'lock' ? ' is-lock' : ''}" data-el="step-${n}-${slug(s.label)}">
+        <div class="k-wrow"><i class="k-wl l ${left}"></i><div class="k-dot is-${kind}">${dot}</div><i class="k-wl r ${right}"></i></div>
+        <p class="k-cap is-${kind}">${s.label}</p>${tip}
       </div>`;
   }
 
-  const steps = (activeN) => `<div class="k-wz">${STEPS.map((s, i) => step(s, i, activeN)).join('')}</div>`;
-
-  function wizard(opt, ov) {
-    const activeN = ov ? 0 : 1; // na página Overview nenhum passo está aberto
+  function wizard(opt, ov, sc, flow) {
+    // na página Overview nenhum passo está aberto
+    const state = { active: ov ? 0 : sc.active, done: sc.done };
     const v = opt.variant;
     let lead = '';
     if (v === 'pillLeft') lead = ovButton(ov);
-    if (v === 'stepSquare' || v === 'stepRound') {
+    if (v === 'stepSquare' || v === 'stepRound' || v === 'stepBox') {
       const dot = v === 'stepSquare'
         ? `<div class="k-dot k-ov0 sq${ov ? ' on' : ''}">${ov ? ic('ov_dark') : ic('ov_dark', 22, 22)}</div>` // ícone de 22 px como no design original; selecionado é igual ao C
-        : `<div class="k-dot k-ov0 rd${ov ? ' on' : ''}">${ic('ov_dark')}</div>`;
+        : v === 'stepBox'
+          ? `<div class="k-dot k-ov0 bx${ov ? ' on' : ''}">${ic('ov_dark')}</div>` // quadrado de cantos arredondados, com contorno
+          : `<div class="k-dot k-ov0 rd${ov ? ' on' : ''}">${ic('ov_dark')}</div>`;
       lead = `<div class="k-step k-ovstep" data-el="target"><div class="k-wrow">${dot}</div><p class="k-cap${ov ? ' is-sel' : ''}">Overview</p></div>`;
     }
     const gap = v === 'pillLeft' ? 20 : 0;
-    return `<div class="abs k-wzrow" style="left:543px;top:192px;width:1033px;gap:${gap}px">${lead}${steps(activeN)}</div>`;
+    // sem passo aberto, o caminho até ele deixa de estar marcado
+    const lines = ov ? sc.lines.map((l) => (l === 'p' ? 'g' : l)) : sc.lines;
+    const steps = flow.steps.map((s, i) => step(s, i, i + 1, state, lines)).join('');
+    return `<div class="abs k-wzrow" style="left:543px;top:192px;width:1033px;gap:${gap}px">${lead}<div class="k-wz">${steps}</div></div>`;
   }
 
-  /* ---------- campos de configuração do DS (passo Connector) ---------- */
+  /* ---------- peças comuns do conteúdo ---------- */
 
-  const label = (t, req) => `<p class="k-lbl">${t}${req ? ' <span class="k-req">*</span>' : ''}</p>`;
-  const text = (t, ph, el, req) =>
-    `<div class="k-f">${label(t, req)}<label class="k-in" data-el="${el}"><input type="text" placeholder="${ph}" autocomplete="off" spellcheck="false"></label></div>`;
-  const off = (t, ph, el) =>
-    `<div class="k-f is-off">${label(t)}<div class="k-in" data-el="${el}"><p class="ph">${ph}</p></div></div>`;
-  const dd = (t, val, el, req, placeholder) =>
-    `<div class="k-f">${label(t, req)}<div class="k-in k-dd${placeholder ? '' : ' filled'}" data-el="${el}"><p>${val}</p>${chev}</div></div>`;
-  const tog = (t, el, isOff) =>
-    `<div class="k-f${isOff ? ' is-off' : ''}">${label(t)}<div class="k-tgf"><div class="k-tg" data-el="${el}" data-toggle role="switch" aria-checked="false"></div></div></div>`;
-  const empty = '<div></div>';
+  const btn = (cls, el, inner, style) => `<div class="k-btn ${cls}" data-el="${el}"${style ? ` style="${style}"` : ''}>${inner}</div>`;
 
-  const section = (title, body) => `
-      <div class="k-sec">
-        <div class="k-sech" data-el="section-${slug(title)}"><p>${title}</p><i class="k-rule"></i><span class="k-caret">${chev}</span></div>
-        <div class="k-grid">${body}</div>
-      </div>`;
-
-  function connectorBody() {
+  // barra de ações: voltar ao passo anterior à esquerda; descartar, guardar e continuar à direita
+  function actions(prev) {
     return `
-      <div class="abs k-thumb" data-el="scrollbar" id="kt-thumb" style="left:1587px;top:300px"></div>
-      <div class="abs k-form" id="kt-form" style="left:543px;top:274px;width:1033px;height:650px">
-        ${section('Location', text('File Path', 'Enter File Path', 'field-file-path', true) + empty)}
-        ${section('Format',
-          dd('File Type', 'Select File Type', 'field-file-type', true, true) +
-          off('CSV Delimiter', 'Enter CSV Delimiter', 'field-csv-delimiter') +
-          dd('Compression Format', 'None', 'field-compression-format') +
-          off('Compressed File Mask', 'Enter Compressed File Mask', 'field-compressed-file-mask') +
-          dd('File Encoding', 'UTF-8', 'field-file-encoding') +
-          tog('Use File Extension', 'toggle-use-file-extension'))}
-        ${section('Processing',
-          text('File Name Pattern', 'Enter File Name Pattern', 'field-file-name-pattern', true) +
-          dd('Files Processing Mode', 'All', 'field-files-processing-mode') +
-          dd('After Processing', 'None', 'field-after-processing') +
-          off('Archive Path', 'Enter Archive Path', 'field-archive-path') +
-          tog('File Error Handling', 'toggle-file-error-handling') +
-          tog('Generate Error File', 'toggle-generate-error-file', true) +
-          tog('Error On Empty File', 'toggle-error-on-empty-file') +
-          tog('Fail On Missing File', 'toggle-fail-on-missing-file'))}
-        ${section('Encryption', dd('Encryption Method', 'None', 'field-encryption-method') + empty)}
-        <div style="height:24px;flex-shrink:0"></div>
+      <div class="abs" style="left:543px;top:936px">${btn('k-sec2', 'back-' + slug(prev), `${fa('fa_arrow_l', 14)}<p>${prev}</p>`)}</div>
+      <div class="abs k-acts" style="right:24px;top:936px">
+        ${btn('k-ghost', 'discard', `${fa('fa_undo', 14)}<p>Discard changes</p>`)}
+        ${btn('k-sec2', 'save', `${fa('fa_save', 14)}<p>Save</p>`)}
+        ${btn('k-pri', 'save-continue', `<p>Save and continue</p>${fa('fa_arrow_r', 14)}`, 'min-width:190px')}
+      </div>`;
+  }
+
+  const body = (inner, cls) => `<div class="abs k-body${cls ? ' ' + cls : ''}" style="left:543px;top:274px;width:1033px;height:626px">${inner}</div>`;
+
+  /* ---------- cenário: Pre-Execution ---------- */
+
+  function preExecBody() {
+    return body(`
+      <div class="k-row" style="gap:10px">
+        <p class="k-soft">Code type</p>
+        <div class="k-in k-dd filled k-sel" data-el="code-type" style="width:140px"><p>Python</p>${fa('fa_caret', 12)}</div>
       </div>
-      <div class="abs k-btn k-sec2" data-el="back" style="left:543px;top:936px">${ic('arrow_right', 18, 18, 'flip')}<p>Overview</p></div>
-      <div class="abs k-btn k-pri" data-el="continue" style="left:1406px;top:936px;width:170px"><p>Continue</p>${ic('arrow_right')}</div>`;
+      <div class="k-card k-code" data-el="code-editor" style="flex:1 1 auto;margin-top:20px">
+        <div class="k-cardh"><p>Pre-Execution Code</p></div>
+        <div class="k-band top"><p>def execute(context):</p></div>
+        <div class="k-lines">
+          <div class="k-gutter"><p class="on">1</p></div>
+          <div class="k-code-in"><p class="on"><span>    # write PYTHON your code here</span></p></div>
+        </div>
+        <div class="k-band bot"><p>return</p></div>
+      </div>`) + actions('Connector');
+  }
+
+  /* ---------- cenário: Filters (a adicionar um filtro) ---------- */
+
+  function filtersBody() {
+    const cols = '196px 154px 123px 184px 199px 1fr 52px';
+    return body(`
+      <div class="k-row" style="gap:12px;height:30px">
+        <p class="k-h2">Filter Rules</p>
+        <div class="k-round" data-el="add-filter-rule">${fa('fa_plus', 14)}</div>
+      </div>
+      <div class="k-row" style="gap:14px;margin-top:20px">
+        <label class="k-in k-search" data-el="search" style="width:300px">${fa('fa_search', 14)}<input type="text" placeholder="Search by Entity Table or Attribute..." autocomplete="off" spellcheck="false"></label>
+        ${btn('k-sec2', 'filter', `${fa('fa_filter', 14)}<p>Filter</p>`)}
+      </div>
+      <div class="k-card k-table" style="margin-top:20px">
+        <div class="k-tr k-th" style="grid-template-columns:${cols}"><p>Entity Table</p><p>Attribute</p><p>Operator</p><p>Filter Value</p><p>Updated At</p><p>Status</p><p></p></div>
+        <div class="k-tr" data-el="filter-row" style="grid-template-columns:${cols}">
+          <p class="b">party</p><p class="m">party_id</p><p class="m">!=</p><p class="m"></p><p class="m">2026-12-04 00:12:30</p>
+          <p><span class="k-pill ok">Active</span></p>
+          <div class="k-rowacts"><span class="k-iconbtn" data-el="filter-edit">${fa('fa_edit', 14)}</span><span class="k-iconbtn" data-el="filter-delete">${fa('fa_trash', 14)}</span></div>
+        </div>
+      </div>
+      <div class="k-row" style="margin-top:36px;justify-content:space-between">
+        <p class="k-h2">Filters</p>
+        <div class="k-row" style="gap:10px">
+          ${btn('k-sec2 k-soft', 'generate', `${fa('fa_refresh', 14)}<p>Generate</p>`)}
+          ${btn('k-pri', 'run', `${fa('fa_play', 14)}<p>Run</p>`)}
+        </div>
+      </div>
+      <div class="k-card k-sql" data-el="sql" style="margin-top:20px;height:150px">
+        <p>SELECT p.party_id</p><p>FROM party p</p><p>WHERE p.party_id != ''</p>
+      </div>`) + actions('Pre-Execution');
+  }
+
+  /* ---------- cenário: Mapping Rules (file inbound, já com coisas configuradas) ---------- */
+
+  function rulesBody() {
+    return body(`
+      <div class="k-row" style="gap:10px;height:24px">${fa('fa_wand', 16)}<p class="k-h2">Inbound Mapping with AI</p></div>
+      <div class="k-tabs" style="margin-top:14px">
+        <div class="k-tab on" data-el="tab-transformation-rules">${fa('fa_file', 14)}<p>Transformation Rules</p></div>
+        <div class="k-tab" data-el="tab-transformation-logic">${fa('fa_code', 14)}<p>Transformation Logic</p></div>
+      </div>
+      <div class="k-row" style="margin-top:16px;align-items:flex-start;gap:13px;flex:1 1 auto;min-height:0">
+        <div style="flex:1 1 auto;display:flex;flex-direction:column;gap:8px;align-self:stretch">
+          <div class="k-card k-rules" data-el="rules-editor" style="flex:1 1 auto">
+            <p>direct mapping</p>
+            ${btn('k-pri k-sm', 'generate-transformation', `${fa('fa_wand', 14)}<p>Generate Transformation</p>`, 'position:absolute;right:9px;bottom:9px')}
+          </div>
+          <p class="k-small" style="align-self:flex-end;margin-right:9px">Transformation rules generated by AI.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="k-side" data-el="show-source">${fa('fa_db', 14)}<p>Show Source</p></div>
+          <div class="k-side" data-el="show-target">${fa('fa_pin', 14)}<p>Show Target</p></div>
+        </div>
+      </div>`) + actions('Mapping Scope');
+  }
+
+  /* ---------- cenário: Mapping Scope ---------- */
+
+  function scopeBody() {
+    const node = (name, depth, on) => `
+      <div class="k-node" style="padding-left:${depth * 24}px">
+        <span class="k-exp" data-el="tree-expand-${slug(name)}">${fa('fa_chev_r', 12)}</span>
+        <span class="k-cb${on ? ' on' : ''}" data-el="tree-check-${slug(name)}" data-check>${fa('fa_check', 10)}</span>
+        <p>${name}</p>
+      </div>`;
+    return body(`
+      <div class="k-cols">
+        <div>
+          <p class="k-h2">Select Entity Tables</p>
+          <div class="k-tree" style="margin-top:14px">
+            ${node('party', 0, true)}${node('party_attr', 1)}${node('party_address', 1)}${node('party_hours', 1)}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column">
+          <p class="k-h2">Sample</p>
+          <div class="k-card k-sample" data-el="sample" style="margin-top:14px;height:530px"><p>Imported file content will appear here...</p></div>
+          ${btn('k-tint', 'import-file', `${fa('fa_upload', 14)}<p>Import File</p>`, 'margin-top:12px;align-self:flex-start')}
+        </div>
+      </div>`) + actions('Filters');
   }
 
   /* ---------- página Overview (informação do data flow) ---------- */
 
-  // valores guardados: texto simples ou etiqueta, na mesma altura do campo (36 px) para nada mudar de sítio entre editar e ver
+  const label = (t) => `<p class="k-lbl">${t}</p>`;
+  const chev = '<svg class="k-chev" width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden="true"><path d="M10 1L5.5 5L1 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  // valores guardados: texto simples ou etiqueta, na mesma altura do campo (36 px)
   const kv = (k, v, el) => `<div class="k-kv" data-el="${el}">${label(k)}<div class="k-val">${v.startsWith('<') ? v : `<p>${v}</p>`}</div></div>`;
   const badge = '<span class="k-badge">Disable</span>';
   const tag = (v) => `<span class="k-tag">${v}</span>`;
 
-  function overviewBody() {
+  function overviewBody(flow) {
     return `
       <div class="abs k-form" data-el="overview-info" style="left:543px;top:274px;width:1033px;height:650px">
         <div class="k-sec">
           <div class="k-sech" data-el="section-dataflow-information"><p>Dataflow Information</p><i class="k-rule"></i><span class="k-caret">${chev}</span></div>
           <div class="k-grid k-grid3">
-            ${kv('Entity ID', '55', 'info-entity-id')}${kv('Name', 'Party To AS400', 'info-name')}${kv('Status', badge, 'info-status')}
-            ${kv('Direction', 'Outbound', 'info-direction')}${kv('Entity', 'Party', 'info-entity')}${kv('Application', 'AS400 Chicago • Version 1.0.0', 'info-application')}
+            ${kv('Entity ID', flow.id, 'info-entity-id')}${kv('Name', flow.name, 'info-name')}${kv('Status', badge, 'info-status')}
+            ${kv('Direction', flow.direction, 'info-direction')}${kv('Entity', 'Party', 'info-entity')}${kv('Application', 'AS400 Chicago • Version 1.0.0', 'info-application')}
             ${kv('Connector', 'AS400 FTP', 'info-connector')}${kv('Description', '—', 'info-description')}${kv('Transport Only', tag('No'), 'info-transport')}
             ${kv('Created At', '2026-04-27 18:01:16', 'info-created-at')}${kv('Updated At', '2026-04-27 18:01:16', 'info-updated-at')}<div></div>
             ${kv('Created by', 'rafael.silva@katalist.com', 'info-created-by')}${kv('Updated by', 'rafael.silva@katalist.com', 'info-updated-by')}<div></div>
@@ -267,34 +411,26 @@
 
   /* ---------- ecrã completo ---------- */
 
-  function render(optKey, page) {
+  // page: 'task' (o passo do cenário desta opção) ou 'overview' (página de informação)
+  // scenario (opcional): mostra a opção noutro cenário; a ordenação usa o da versão D para todas
+  function render(optKey, page, scenario) {
     const opt = OPTIONS[optKey];
+    const scKey = scenario && SCENARIOS[scenario] ? scenario : opt.scenario;
+    const sc = SCENARIOS[scKey];
+    const flow = FLOWS[sc.flow];
     const ov = page === 'overview';
-    return `<div class="kt-stage" data-option="${optKey}" data-page="${page}" data-el="background">
-      ${frame()}
-      ${meta(opt, ov)}
-      ${wizard(opt, ov)}
-      ${ov ? overviewBody() : connectorBody()}
+    return `<div class="kt-stage" data-option="${optKey}" data-scenario="${scKey}" data-page="${ov ? 'overview' : 'task'}" data-el="background">
+      ${frame(flow)}
+      ${meta(opt, ov, flow)}
+      ${wizard(opt, ov, sc, flow)}
+      ${ov ? overviewBody(flow) : sc.body()}
     </div>`;
   }
 
-  // liga os comportamentos básicos do ecrã (scroll do formulário, toggles)
+  // comportamentos básicos que não mudam de ecrã (caixas de seleção da árvore)
   function wire(stageEl) {
-    const form = stageEl.querySelector('#kt-form');
-    const thumb = stageEl.querySelector('#kt-thumb');
-    if (form && thumb) {
-      const top0 = 300, track = 912 - 181 - top0;
-      form.addEventListener('scroll', () => {
-        const max = form.scrollHeight - form.clientHeight;
-        const p = max > 0 ? form.scrollTop / max : 0;
-        thumb.style.top = (top0 + p * track) + 'px';
-      });
-    }
-    stageEl.querySelectorAll('[data-toggle]').forEach((t) => {
-      t.addEventListener('click', () => {
-        if (t.closest('.is-off')) return;
-        t.setAttribute('aria-checked', t.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
-      });
+    stageEl.querySelectorAll('[data-check]').forEach((c) => {
+      c.addEventListener('click', () => c.classList.toggle('on'));
     });
   }
 

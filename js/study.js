@@ -1,6 +1,8 @@
 /*
- * Fluxo do estudo: boas-vindas, questionário inicial, 4 tarefas (uma por
- * versão, por ordem contrabalançada), ordenação final e agradecimento.
+ * Fluxo do estudo: boas-vindas, questionário inicial, 2 tarefas (versões A e C,
+ * cada uma com o seu cenário fixo, por ordem contrabalançada), ordenação final
+ * das 6 versões com uma justificação opcional, e agradecimento.
+ * A pergunta sobre voltar à informação do data flow está no questionário inicial.
  * Todos os cliques e tempos são medidos aqui e enviados para o Google Sheets.
  */
 (function () {
@@ -8,65 +10,73 @@
   const KT = window.KT;
   const params = new URLSearchParams(location.search);
   const IS_TEST = params.has('teste') || params.has('test');
-  const LETTERS = ['A', 'B', 'C', 'D'];
-  // quadrado latino equilibrado (Williams): cada versão aparece uma vez em cada
-  // posição e cada versão vem logo a seguir a cada outra o mesmo número de vezes
-  const ORDERS = [['A', 'B', 'D', 'C'], ['B', 'C', 'A', 'D'], ['C', 'D', 'B', 'A'], ['D', 'A', 'C', 'B']];
+  const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']; // as 6 versões da ordenação final
+  // só A e C são testadas nas tarefas; metade das pessoas vê A primeiro, a outra metade C
+  const ORDERS = [['A', 'C'], ['C', 'A']];
+  const N_TASKS = ORDERS[0].length;
 
   /* ---------------- textos PT / EN ---------------- */
-  const TEAMS = ['System Integrator', 'Customer Onboarding', 'Operational Support', 'Sales', 'Marketing', 'Produto / Design', 'Desenvolvimento', 'Outra'];
+  // valores gravados no Sheet (sempre em PT, qualquer que seja a língua da pessoa)
   const FREQ = ['Várias vezes por semana', 'Algumas vezes por mês', 'Raramente', 'Nunca'];
-  const TENURE = ['Menos de 3 meses', '3 a 12 meses', 'Mais de 1 ano'];
+  const BACK = ['Muitas vezes', 'Às vezes', 'Nunca'];
 
   const T = {
     pt: {
-      brand: 'Estudo do botão Overview',
+      brand: 'Estudo de navegação Katalist',
       langSwitch: 'English',
       testMode: 'Modo de teste',
       welcomeEyebrow: 'Estudo de usabilidade',
       welcomeTitle: 'Ajuda-nos a escolher o melhor design',
-      welcomeP1: 'Vais ver 4 versões de um ecrã da Katalist. Em cada uma pedimos-te uma tarefa simples. No fim, ordenas as versões pela tua preferência.',
+      welcomeP1: 'Vais fazer 2 tarefas curtas em ecrãs da Katalist. Em cada tarefa o ecrã tem uma versão diferente do design. No fim, vês 6 versões do design e ordenas-as pela tua preferência.',
       welcomeP2: 'Estamos a testar o design, não a ti. Não há respostas certas nem erradas.',
-      welcomeTime: 'Demora cerca de 5 minutos. Usa o browser com a janela maximizada.',
+      welcomeTime: 'Demora cerca de 4 minutos. Usa o browser com a janela maximizada.',
       start: 'Começar',
       formEyebrow: 'Passo 1 de 3',
       formTitle: 'Antes de começar',
       name: 'Nome',
-      team: 'Equipa',
-      teams: ['System Integrator', 'Customer Onboarding', 'Operational Support', 'Sales', 'Marketing', 'Produto / Design', 'Desenvolvimento', 'Outra'],
-      teamOther: 'Qual?',
-      freq: 'Com que frequência crias ou editas data flows?',
+      optional: 'opcional',
+      role: 'Função',
+      roleHint: 'Por exemplo: System Integrator',
+      freq: 'Com que frequência configuras data flows na Katalist?',
       freqs: FREQ,
-      tenure: 'Há quanto tempo usas a Katalist?',
-      tenures: TENURE,
       next: 'Continuar',
-      required: 'Responde a todas as perguntas para continuar.',
+      required: 'Responde às perguntas obrigatórias para continuar.',
       introEyebrow: 'Passo 2 de 3',
       introTitle: 'Como funciona',
       introSteps: [
-        'Vais ver o mesmo ecrã em 4 versões, uma de cada vez.',
-        'Antes de cada versão aparece a tarefa. Lê com calma e carrega em "Começar".',
+        'Vais fazer 2 tarefas, uma de cada vez, em ecrãs diferentes da Katalist.',
+        'Antes de cada tarefa aparece o que tens de fazer. Lê com calma e carrega em "Começar".',
         'Depois clica onde achas que deves clicar, como farias no dia a dia.',
         'Se não encontrares, carrega em "Não encontro". Não há problema nenhum.',
       ],
-      introGo: 'Ver a primeira versão',
-      version: 'Versão',
-      of: 'de',
-      task: 'Estás a configurar o data flow Party To AS400. Precisas de voltar à página de informação do data flow. Onde clicarias?',
+      introGo: 'Ver a primeira tarefa',
+      taskN: (n) => `Tarefa ${n} de ${N_TASKS}`,
+      taskDone: (n) => `Tarefa ${n} de ${N_TASKS} concluída.`,
+      // uma frase por cenário (o passo em que a pessoa está quando o ecrã abre)
+      tasks: {
+        preexec: 'Estás a escrever o código de Pre-Execution do data flow Party To AS400. Precisas de voltar à página de informação do data flow. Onde clicarias?',
+        filters: 'Estás a adicionar um filtro ao data flow Party To AS400. Precisas de voltar à página de informação do data flow. Onde clicarias?',
+        rules: 'Estás a rever as regras de mapeamento do data flow Party From AS400. Precisas de voltar à página de informação do data flow. Onde clicarias?',
+        scope: 'Estás a escolher as tabelas do Mapping Scope do data flow Party To AS400. Precisas de voltar à página de informação do data flow. Onde clicarias?',
+      },
       taskShort: 'Tarefa',
       go: 'Começar',
       giveUp: 'Não encontro',
       found: 'Chegaste à página de informação do data flow.',
-      gaveUp: 'Sem problema. Vamos à próxima versão.',
-      timeout: 'O tempo para esta versão acabou. Vamos à próxima.',
-      nextVersion: 'Próxima versão',
+      gaveUp: 'Sem problema. Vamos à próxima tarefa.',
+      timeout: 'O tempo para esta tarefa acabou.',
+      nextTask: 'Próxima tarefa',
       toRanking: 'Continuar',
       rankEyebrow: 'Passo 3 de 3',
       rankTitle: 'Qual das versões preferes?',
-      rankP: 'Ordena as versões da que mais gostarias de usar (em cima) para a que menos gostarias (em baixo). Arrasta os cartões ou usa as setas.',
+      rankP: 'Estas são 6 versões do design. Duas delas são as que usaste nas tarefas. Ordena-as da que mais gostarias de usar para a que menos gostarias.',
+      rankHint: 'Arrasta os cartões para cima ou para baixo, ou usa as setas à direita.',
+      rankTop: 'Preferida',
+      version: 'Versão',
       up: 'Subir', down: 'Descer',
-      whyFirst: 'Porque é que a versão em 1.º lugar ficou em primeiro? (opcional)',
-      whyLast: 'Porque é que a versão em último lugar ficou em último? (opcional)',
+      back: 'Quando configuras um data flow, costumas voltar à informação do data flow?',
+      backs: BACK,
+      why: 'Justifica a ordem da tua escolha',
       finish: 'Terminar',
       thanksTitle: 'Obrigado!',
       thanksP: 'As tuas respostas ficaram registadas. Pedimos-te só que não comentes o estudo com colegas até todos terem participado.',
@@ -80,53 +90,60 @@
       smallP: 'Este estudo precisa de um ecrã de computador. Abre o link num portátil ou desktop, com a janela do browser maximizada.',
     },
     en: {
-      brand: 'Overview button study',
+      brand: 'Katalist navigation study',
       langSwitch: 'Português',
       testMode: 'Test mode',
       welcomeEyebrow: 'Usability study',
       welcomeTitle: 'Help us choose the best design',
-      welcomeP1: 'You will see 4 versions of a Katalist screen. In each one we ask you to do a simple task. At the end, you rank the versions by preference.',
+      welcomeP1: 'You will do 2 short tasks on Katalist screens. In each task the screen has a different version of the design. At the end, you see 6 versions of the design and rank them by preference.',
       welcomeP2: 'We are testing the design, not you. There are no right or wrong answers.',
-      welcomeTime: 'It takes about 5 minutes. Please keep your browser window maximised.',
+      welcomeTime: 'It takes about 4 minutes. Please keep your browser window maximised.',
       start: 'Start',
       formEyebrow: 'Step 1 of 3',
       formTitle: 'Before we start',
       name: 'Name',
-      team: 'Team',
-      teams: ['System Integrator', 'Customer Onboarding', 'Operational Support', 'Sales', 'Marketing', 'Product / Design', 'Development', 'Other'],
-      teamOther: 'Which one?',
-      freq: 'How often do you create or edit data flows?',
+      optional: 'optional',
+      role: 'Role',
+      roleHint: 'For example: System Integrator',
+      freq: 'How often do you set up data flows in Katalist?',
       freqs: ['Several times a week', 'A few times a month', 'Rarely', 'Never'],
-      tenure: 'How long have you been using Katalist?',
-      tenures: ['Less than 3 months', '3 to 12 months', 'More than 1 year'],
       next: 'Continue',
-      required: 'Please answer every question to continue.',
+      required: 'Please answer the required questions to continue.',
       introEyebrow: 'Step 2 of 3',
       introTitle: 'How it works',
       introSteps: [
-        'You will see the same screen in 4 versions, one at a time.',
-        'Before each version you will see the task. Read it and press "Start".',
+        'You will do 2 tasks, one at a time, on different Katalist screens.',
+        'Before each task you will see what to do. Read it and press "Start".',
         'Then click where you think you should, as you would in your daily work.',
         'If you cannot find it, press "I can\'t find it". That is perfectly fine.',
       ],
-      introGo: 'See the first version',
-      version: 'Version',
-      of: 'of',
-      task: 'You are setting up the data flow Party To AS400. You need to go back to the data flow information page. Where would you click?',
+      introGo: 'See the first task',
+      taskN: (n) => `Task ${n} of ${N_TASKS}`,
+      taskDone: (n) => `Task ${n} of ${N_TASKS} done.`,
+      tasks: {
+        preexec: 'You are writing the Pre-Execution code of the data flow Party To AS400. You need to go back to the data flow information page. Where would you click?',
+        filters: 'You are adding a filter to the data flow Party To AS400. You need to go back to the data flow information page. Where would you click?',
+        rules: 'You are reviewing the mapping rules of the data flow Party From AS400. You need to go back to the data flow information page. Where would you click?',
+        scope: 'You are choosing the Mapping Scope tables of the data flow Party To AS400. You need to go back to the data flow information page. Where would you click?',
+      },
       taskShort: 'Task',
       go: 'Start',
       giveUp: 'I can\'t find it',
       found: 'You reached the data flow information page.',
-      gaveUp: 'No problem. Let\'s move to the next version.',
-      timeout: 'Time is up for this version. Let\'s move to the next one.',
-      nextVersion: 'Next version',
+      gaveUp: 'No problem. Let\'s move to the next task.',
+      timeout: 'Time is up for this task.',
+      nextTask: 'Next task',
       toRanking: 'Continue',
       rankEyebrow: 'Step 3 of 3',
       rankTitle: 'Which version do you prefer?',
-      rankP: 'Order the versions from the one you would most like to use (top) to the one you would least like to use (bottom). Drag the cards or use the arrows.',
+      rankP: 'These are 6 versions of the design. Two of them are the ones you used in the tasks. Order them from the one you would most like to use to the one you would least like to use.',
+      rankHint: 'Drag the cards up or down, or use the arrows on the right.',
+      rankTop: 'Favourite',
+      version: 'Version',
       up: 'Move up', down: 'Move down',
-      whyFirst: 'Why is the version in 1st place first? (optional)',
-      whyLast: 'Why is the version in last place last? (optional)',
+      back: 'When you set up a data flow, do you usually go back to the data flow information?',
+      backs: ['Often', 'Sometimes', 'Never'],
+      why: 'Explain the order you chose',
       finish: 'Finish',
       thanksTitle: 'Thank you!',
       thanksP: 'Your answers have been recorded. Please do not discuss the study with colleagues until everyone has taken part.',
@@ -151,8 +168,7 @@
     order: ORDERS[Math.floor(Math.random() * ORDERS.length)].slice(),
     index: 0,
     ranking: shuffle(LETTERS.slice()),
-    whyFirst: '',
-    whyLast: '',
+    why: '',
     log: [],
   };
   const t = (k) => T[state.lang][k];
@@ -268,7 +284,7 @@
           <div class="st-left">${LOGO}<span class="st-div"></span><span class="st-name">${t('brand')}</span>${test}</div>
           ${opts.noLang ? '' : `<button class="st-act" id="lang" type="button">${t('langSwitch')}</button>`}
         </header>
-        <main class="page"><div class="card ${opts.wide ? 'wide' : ''}">${inner}</div></main>
+        <main class="page"><div class="card${opts.wide ? ' wide' : ''}${opts.cls ? ' ' + opts.cls : ''}">${inner}</div></main>
       </div>`;
     const lb = document.getElementById('lang');
     if (lb) lb.onclick = () => { state.lang = state.lang === 'pt' ? 'en' : 'pt'; document.documentElement.lang = state.lang; current && current(); };
@@ -293,10 +309,10 @@
     document.getElementById('go').onclick = showForm;
   }
 
-  const draft = { name: '', team: '', teamOther: '', freq: '', tenure: '' };
+  const draft = { name: '', role: '', freq: '', goesBack: '' };
 
   function radios(name, labels, values, selected, cols = 2) {
-    return `<div class="opts ${cols === 1 ? 'one' : ''}" role="radiogroup">` + labels.map((l, i) =>
+    return `<div class="opts${cols === 1 ? ' one' : cols === 3 ? ' three' : ''}" role="radiogroup">` + labels.map((l, i) =>
       `<label class="rb"><input type="radio" name="${name}" value="${esc(values[i])}" ${selected === values[i] ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('') + '</div>';
   }
 
@@ -306,35 +322,29 @@
       <p class="eyebrow">${t('formEyebrow')}</p>
       <h1>${t('formTitle')}</h1>
       <form id="f" novalidate>
-        <div class="q"><label for="name">${t('name')} <span class="req">*</span></label><input class="fld-input" type="text" id="name" autocomplete="name" value="${esc(draft.name)}"></div>
-        <div class="q"><span class="qlabel">${t('team')} <span class="req">*</span></span>${radios('team', t('teams'), TEAMS, draft.team)}
-          <input type="text" id="teamOther" class="fld-input other-input" placeholder="${t('teamOther')}" value="${esc(draft.teamOther)}" style="display:${draft.team === 'Outra' ? 'block' : 'none'}"></div>
+        <div class="q"><label for="name">${t('name')} <span class="opt">(${t('optional')})</span></label><input class="fld-input" type="text" id="name" autocomplete="name" value="${esc(draft.name)}"></div>
+        <div class="q"><label for="role">${t('role')} <span class="req">*</span></label><input class="fld-input" type="text" id="role" autocomplete="organization-title" placeholder="${t('roleHint')}" value="${esc(draft.role)}"></div>
         <div class="q"><span class="qlabel">${t('freq')} <span class="req">*</span></span>${radios('freq', t('freqs'), FREQ, draft.freq)}</div>
-        <div class="q"><span class="qlabel">${t('tenure')} <span class="req">*</span></span>${radios('tenure', t('tenures'), TENURE, draft.tenure, 1)}</div>
+        <div class="q"><span class="qlabel">${t('back')} <span class="opt">(${t('optional')})</span></span>${radios('goesback', t('backs'), BACK, draft.goesBack, 3)}</div>
         <p class="err" id="err"></p>
         <div class="actions"><button class="button primary" type="submit">${t('next')}</button></div>
       </form>`);
     const f = document.getElementById('f');
-    const other = document.getElementById('teamOther');
     const sync = () => {
       draft.name = f.querySelector('#name').value;
-      draft.team = (f.querySelector('input[name=team]:checked') || {}).value || '';
-      draft.teamOther = other.value;
+      draft.role = f.querySelector('#role').value;
       draft.freq = (f.querySelector('input[name=freq]:checked') || {}).value || '';
-      draft.tenure = (f.querySelector('input[name=tenure]:checked') || {}).value || '';
-      other.style.display = draft.team === 'Outra' ? 'block' : 'none';
+      draft.goesBack = (f.querySelector('input[name=goesback]:checked') || {}).value || '';
       document.getElementById('err').textContent = '';
     };
     f.addEventListener('input', sync);
     f.addEventListener('change', sync);
     f.onsubmit = (e) => {
       e.preventDefault(); sync();
-      const missing = !draft.name.trim() || !draft.team || !draft.freq || !draft.tenure || (draft.team === 'Outra' && !draft.teamOther.trim());
+      // obrigatórias: função e frequência; o nome e a pergunta sobre voltar à informação são opcionais
+      const missing = !draft.role.trim() || !draft.freq;
       if (missing) { document.getElementById('err').textContent = t('required'); return; }
-      state.participant = {
-        name: draft.name.trim(), team: draft.team, teamOther: draft.team === 'Outra' ? draft.teamOther.trim() : '',
-        freq: draft.freq, tenure: draft.tenure,
-      };
+      state.participant = { name: draft.name.trim(), role: draft.role.trim(), freq: draft.freq, goes_back: draft.goesBack };
       record('participant', Object.assign({}, state.participant, env(), { order: state.order.join('') }));
       showIntro();
     };
@@ -350,17 +360,17 @@
     document.getElementById('go').onclick = showTask;
   }
 
-  function versionLabel() {
-    const key = state.order[state.index];
-    return `${t('version')} ${key} · ${state.index + 1} ${t('of')} 4`;
-  }
+  // durante as tarefas só aparece o número da tarefa; as letras das versões só aparecem na ordenação final
+  const taskLabel = () => t('taskN')(state.index + 1);
+  const taskText = (key) => t('tasks')[KT.OPTIONS[key].scenario];
 
   function showTask() {
     current = showTask;
+    const key = state.order[state.index];
     page(`
-      <p class="eyebrow-row"><span class="badge">${versionLabel()}</span></p>
+      <p class="eyebrow-row"><span class="badge">${taskLabel()}</span></p>
       <h2>${t('taskShort')}</h2>
-      <div class="taskcard"><p>${t('task')}</p></div>
+      <div class="taskcard"><p>${taskText(key)}</p></div>
       <div class="actions"><button class="button primary" id="go">${t('go')}</button></div>`, { noLang: true });
     document.getElementById('go').onclick = startTrial;
   }
@@ -372,11 +382,11 @@
     app.innerHTML = `
       <div class="trial">
         <div class="trial-bar">
-          <span class="badge">${versionLabel()}</span>
-          <span class="task" title="${esc(t('task'))}"><b>${t('taskShort')}:</b> ${t('task')}</span>
+          <span class="badge">${taskLabel()}</span>
+          <span class="task" title="${esc(taskText(key))}">${taskText(key)}</span>
           <button class="button ghost sm" id="giveup" type="button">${t('giveUp')}</button>
         </div>
-        <div class="stage-wrap" id="wrap"><div class="stage-scaler" id="scaler">${KT.render(key, 'connector')}</div></div>
+        <div class="stage-wrap" id="wrap"><div class="stage-scaler" id="scaler">${KT.render(key, 'task')}</div></div>
       </div>`;
     const wrap = document.getElementById('wrap');
     const scaler = document.getElementById('scaler');
@@ -407,14 +417,15 @@
     const onClick = (e) => {
       if (tr.start == null || tr.ended) { e.preventDefault(); e.stopPropagation(); return; }
       const rect = stage.getBoundingClientRect();
-      const el = (e.target.closest && e.target.closest('[data-el]')) ? e.target.closest('[data-el]').dataset.el : 'background';
-      const ok = el === 'target' || el === 'back';
+      const hit = e.target.closest && e.target.closest('[data-el]');
+      const el = hit ? hit.dataset.el : 'background';
+      const ok = el === 'target'; // o único caminho para a página de informação é o botão Overview
       tr.clicks.push({
         n: tr.clicks.length + 1, t: r2(now()),
         x: Math.round((e.clientX - rect.left) / tr.scale), y: Math.round((e.clientY - rect.top) / tr.scale),
         el, ok,
       });
-      if (ok) { e.preventDefault(); e.stopPropagation(); finish(el === 'target' ? 'encontrou_botao' : 'encontrou_voltar'); }
+      if (ok) { e.preventDefault(); e.stopPropagation(); finish('encontrou_botao'); }
     };
 
     scaler.addEventListener('click', onClick, true);
@@ -438,11 +449,12 @@
       removeEventListener('resize', fit);
       document.getElementById('giveup').disabled = true;
 
-      const success = result.startsWith('encontrou');
+      const success = result === 'encontrou_botao';
       const first = tr.clicks[0];
       const data = {
-        name: state.participant.name, team: state.participant.team,
-        option: key, design: KT.OPTIONS[key].design, position: tr.position, first: tr.position === 1,
+        name: state.participant.name, role: state.participant.role,
+        option: key, design: KT.OPTIONS[key].design, scenario: KT.OPTIONS[key].scenario,
+        position: tr.position, first: tr.position === 1,
         result,
         t_overview: success ? tr.clicks[tr.clicks.length - 1].t : null,
         t_total: r2(elapsed),
@@ -463,98 +475,144 @@
         scaler.innerHTML = KT.render(key, 'overview');
         stage = scaler.firstElementChild;
       }
-      const last = state.index === 3;
+      const last = state.index === state.order.length - 1;
       const msg = success ? t('found') : result === 'desistiu' ? t('gaveUp') : t('timeout');
-      wrap.insertAdjacentHTML('beforeend', `
-        <div class="blocker"></div>
-        <div class="result" role="status">
-          <p class="mo-title">${success ? `<span class="ai ok">${AL_ICON.ok}</span>` : ''}${msg}</p>
-          <div class="mo-actions"><button class="button primary" id="next" type="button">${last ? t('toRanking') : t('nextVersion')}</button></div>
+      // pop-up no centro, à frente de tudo, com o resto escurecido
+      document.querySelector('.trial').insertAdjacentHTML('beforeend', `
+        <div class="scrim"></div>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mo-t">
+          <div class="mo-head">
+            ${success ? `<span class="mo-ic ok">${AL_ICON.ok}</span>` : ''}
+            <div><p class="mo-title" id="mo-t">${msg}</p><p class="mo-sub">${t('taskDone')(state.index + 1)}</p></div>
+          </div>
+          <div class="mo-actions"><button class="button primary" id="next" type="button">${last ? t('toRanking') : t('nextTask')}</button></div>
         </div>`);
       const nb = document.getElementById('next');
       nb.focus();
       nb.onclick = () => {
         state.index++;
-        if (state.index < 4) showTask(); else showRanking();
+        if (state.index < state.order.length) showTask(); else showRanking();
       };
     }
   }
 
   /* ---------------- ordenação ---------------- */
-  const MINI = { x: 529, y: 84, w: 1060, h: 178, s: 0.6 }; // título, metadados e wizard
+  // recorte do ecrã que aparece em cada cartão: título (com o X), metadados e wizard.
+  // A escala acompanha a largura do cartão, até 0,9 do tamanho real.
+  const MINI = { x: 529, y: 84, w: 1060, h: 178, max: 0.9 };
+  // todos os cartões com o mesmo wizard (o da versão D), para só o botão mudar
+  const RANK_SCENARIO = KT.OPTIONS.D.scenario;
+  const GRIP = '<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><g fill="currentColor"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></g></svg>';
 
   function showRanking() {
     current = showRanking;
-    const items = state.ranking.map((k, i) => `
-      <li class="rank-item" draggable="true" data-key="${k}" tabindex="0">
-        <span class="rank-pos">${i + 1}</span>
-        <div class="rank-body">
-          <span class="rank-name">${t('version')} ${k}</span>
-          <div class="mini" style="width:${MINI.w * MINI.s}px;height:${MINI.h * MINI.s}px">
-            <div style="position:absolute;left:0;top:0;transform:scale(${MINI.s}) translate(${-MINI.x}px,${-MINI.y}px);transform-origin:0 0">${KT.render(k, 'connector')}</div>
-          </div>
-        </div>
-        <div class="rank-move">
-          <button type="button" data-move="-1" aria-label="${t('up')}" title="${t('up')}" ${i === 0 ? 'disabled' : ''}>${CHEV('up')}</button>
-          <button type="button" data-move="1" aria-label="${t('down')}" title="${t('down')}" ${i === 3 ? 'disabled' : ''}>${CHEV('down')}</button>
-        </div>
-      </li>`).join('');
     page(`
       <p class="eyebrow">${t('rankEyebrow')}</p>
       <h1>${t('rankTitle')}</h1>
       <p class="lead">${t('rankP')}</p>
-      <ol class="rank-list" id="list">${items}</ol>
-      <div class="q"><label for="wf">${t('whyFirst')}</label><textarea class="fld-input" id="wf">${esc(state.whyFirst)}</textarea></div>
-      <div class="q"><label for="wl">${t('whyLast')}</label><textarea class="fld-input" id="wl">${esc(state.whyLast)}</textarea></div>
-      <div class="actions"><button class="button primary" id="fin">${t('finish')}</button></div>`, { wide: true });
+      <p class="hint"><span class="hint-grip">${GRIP}</span>${t('rankHint')}</p>
+      <p class="rank-end top">${CHEV('up')}${t('rankTop')}</p>
+      <ol class="rank-list" id="list"></ol>
+      <hr class="sep">
+      <div class="q"><label for="why">${t('why')} <span class="opt">(${t('optional')})</span></label><textarea class="fld-input" id="why">${esc(state.why)}</textarea></div>
+      <div class="actions"><button class="button primary" id="fin">${t('finish')}</button></div>`, { wide: true, cls: 'rank' });
 
     const list = document.getElementById('list');
-    const wf = document.getElementById('wf');
-    const wl = document.getElementById('wl');
-    wf.oninput = () => { state.whyFirst = wf.value; };
-    wl.oninput = () => { state.whyLast = wl.value; };
+    const why = document.getElementById('why');
+    why.oninput = () => { state.why = why.value; };
+
+    // só a lista é redesenhada quando a ordem muda, para a página não saltar
+    function drawList(moved) {
+      list.innerHTML = state.ranking.map((k, i) => `
+        <li class="rank-item${k === moved ? ' moved' : ''}" draggable="true" data-key="${k}" tabindex="0">
+          <span class="rank-grip">${GRIP}</span>
+          <span class="rank-pos">${i + 1}</span>
+          <div class="rank-body">
+            <span class="rank-name">${t('version')} ${k}</span>
+            <div class="mini"><div class="mini-in">${KT.render(k, 'task', RANK_SCENARIO)}</div></div>
+          </div>
+          <div class="rank-move">
+            <button type="button" data-move="-1" aria-label="${t('up')}" title="${t('up')}" ${i === 0 ? 'disabled' : ''}>${CHEV('up')}</button>
+            <button type="button" data-move="1" aria-label="${t('down')}" title="${t('down')}" ${i === state.ranking.length - 1 ? 'disabled' : ''}>${CHEV('down')}</button>
+          </div>
+        </li>`).join('');
+      sizeMinis();
+      bind();
+    }
+
+    // o recorte ocupa toda a largura livre do cartão
+    function sizeMinis() {
+      if (!document.body.contains(list)) { removeEventListener('resize', sizeMinis); return; }
+      const first = list.querySelector('.rank-body');
+      if (!first) return;
+      const s = Math.min(MINI.max, (first.clientWidth - 2) / MINI.w);
+      list.querySelectorAll('.mini').forEach((m) => {
+        m.style.width = Math.round(MINI.w * s) + 2 + 'px';
+        m.style.height = Math.round(MINI.h * s) + 2 + 'px';
+        m.firstElementChild.style.transform = `scale(${s}) translate(${-MINI.x}px,${-MINI.y}px)`;
+      });
+    }
+    addEventListener('resize', sizeMinis);
 
     const move = (key, d) => {
       const i = state.ranking.indexOf(key); const j = i + d;
-      if (j < 0 || j > 3) return;
+      if (j < 0 || j > state.ranking.length - 1) return;
       [state.ranking[i], state.ranking[j]] = [state.ranking[j], state.ranking[i]];
-      showRanking();
-      const btn = document.querySelector(`.rank-item[data-key="${key}"] [data-move="${d}"]`);
-      (btn && !btn.disabled ? btn : document.querySelector(`.rank-item[data-key="${key}"]`)).focus();
+      drawList(key);
+      const btn = list.querySelector(`.rank-item[data-key="${key}"] [data-move="${d}"]`);
+      (btn && !btn.disabled ? btn : list.querySelector(`.rank-item[data-key="${key}"]`)).focus();
     };
-    list.querySelectorAll('[data-move]').forEach((b) => {
-      b.onclick = () => move(b.closest('.rank-item').dataset.key, Number(b.dataset.move));
-    });
 
     let dragKey = null;
-    list.querySelectorAll('.rank-item').forEach((li) => {
-      li.addEventListener('dragstart', (e) => { dragKey = li.dataset.key; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragKey); } catch (x) { /* ok */ } });
-      li.addEventListener('dragend', () => { li.classList.remove('dragging'); list.querySelectorAll('.over').forEach((n) => n.classList.remove('over')); });
-      li.addEventListener('dragover', (e) => { e.preventDefault(); li.classList.add('over'); });
-      li.addEventListener('dragleave', () => li.classList.remove('over'));
-      li.addEventListener('drop', (e) => {
-        e.preventDefault();
-        const to = li.dataset.key;
-        if (!dragKey || dragKey === to) return;
-        const arr = state.ranking.filter((k) => k !== dragKey);
-        const idx = arr.indexOf(to);
-        const fromIdx = state.ranking.indexOf(dragKey);
-        const toIdx = state.ranking.indexOf(to);
-        arr.splice(fromIdx < toIdx ? idx + 1 : idx, 0, dragKey);
-        state.ranking = arr;
-        showRanking();
+    const clearDrop = () => list.querySelectorAll('.drop-before, .drop-after').forEach((n) => n.classList.remove('drop-before', 'drop-after'));
+    const isAfter = (li, e) => { const r = li.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; };
+
+    function bind() {
+      list.querySelectorAll('[data-move]').forEach((b) => {
+        b.onclick = () => move(b.closest('.rank-item').dataset.key, Number(b.dataset.move));
       });
-      li.addEventListener('keydown', (e) => {
-        if (e.target !== li) return;
-        if (e.key === 'ArrowUp') { e.preventDefault(); move(li.dataset.key, -1); }
-        if (e.key === 'ArrowDown') { e.preventDefault(); move(li.dataset.key, 1); }
+      list.querySelectorAll('.rank-item').forEach((li) => {
+        li.addEventListener('dragstart', (e) => {
+          dragKey = li.dataset.key;
+          e.dataTransfer.effectAllowed = 'move';
+          try { e.dataTransfer.setData('text/plain', dragKey); } catch (x) { /* ok */ }
+          requestAnimationFrame(() => { li.classList.add('dragging'); list.classList.add('is-dragging'); });
+        });
+        li.addEventListener('dragend', () => { dragKey = null; li.classList.remove('dragging'); list.classList.remove('is-dragging'); clearDrop(); });
+        // linha a mostrar onde o cartão vai cair: por cima ou por baixo deste
+        li.addEventListener('dragover', (e) => {
+          if (!dragKey) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          clearDrop();
+          if (li.dataset.key !== dragKey) li.classList.add(isAfter(li, e) ? 'drop-after' : 'drop-before');
+        });
+        li.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const to = li.dataset.key;
+          const from = dragKey;
+          clearDrop();
+          if (!from || from === to) return;
+          const arr = state.ranking.filter((k) => k !== from);
+          arr.splice(arr.indexOf(to) + (isAfter(li, e) ? 1 : 0), 0, from);
+          state.ranking = arr;
+          drawList(from);
+        });
+        li.addEventListener('keydown', (e) => {
+          if (e.target !== li) return;
+          if (e.key === 'ArrowUp') { e.preventDefault(); move(li.dataset.key, -1); }
+          if (e.key === 'ArrowDown') { e.preventDefault(); move(li.dataset.key, 1); }
+        });
       });
-    });
+    }
+    list.addEventListener('dragleave', (e) => { if (!list.contains(e.relatedTarget)) clearDrop(); });
+    drawList(null);
 
     document.getElementById('fin').onclick = () => {
       record('ranking', {
-        name: state.participant.name, team: state.participant.team,
-        ranking: state.ranking.slice(), why_first: state.whyFirst.trim(), why_last: state.whyLast.trim(),
+        name: state.participant.name, role: state.participant.role,
+        ranking: state.ranking.slice(),
+        why: state.why.trim(),
         total_s: Math.round((Date.now() - state.t0) / 1000),
       });
       showDone();
@@ -601,7 +659,7 @@
   function showPreview(spec) {
     const [k, pg] = spec.toUpperCase().split('-');
     const key = LETTERS.includes(k) ? k : 'A';
-    const pageName = pg === 'OVERVIEW' ? 'overview' : 'connector';
+    const pageName = pg === 'OVERVIEW' ? 'overview' : 'task';
     app.innerHTML = `<div class="preview"><div class="stage-scaler" id="scaler">${KT.render(key, pageName)}</div></div>`;
     const scaler = document.getElementById('scaler');
     KT.wire(scaler.firstElementChild);
